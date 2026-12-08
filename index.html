@@ -190,6 +190,8 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:2px soli
 <section>
 <h2>保存した条件を比べる</h2>
 <p class="lead" style="margin-bottom:8px">今の入力内容を3つまで保存して、見比べられます。入力内容は自動でこの端末に保存され、次に開いたときも残ります。</p>
+<p style="margin:0 0 10px"><button id="lnk" type="button">今の条件のリンクをコピー</button> <span class="note" id="lnkmsg"></span></p>
+<input id="lnkbox" type="text" readonly hidden aria-label="条件のリンク">
 <div id="slots"></div>
 <div class="scroll" id="cmp" style="margin-top:10px"></div>
 <p class="note" id="stnote">保存先は、この端末のブラウザの中だけです。ブラウザのデータを消すと、保存内容も消えます。他の端末とは共有されません。</p>
@@ -208,7 +210,7 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:2px soli
 <li>将来の金利や返済額を保証するものではありません。契約前に金融機関の公式シミュレーションで確認してください。</li>
 </ul>
 </details>
-<footer class="foot"><a href="about.html">運営者情報・免責事項</a><a href="privacy.html">プライバシーポリシー</a></footer>
+<footer class="foot"><a href="used-condo-price.html">解説：中古マンションの割高・割安</a><a href="about.html">運営者情報・免責事項</a><a href="privacy.html">プライバシーポリシー</a></footer>
 </main>
 <div id="bar"><span>毎月の返済額</span><span>変動 <b id="sbv">—</b></span><span>固定 <b id="sbf">—</b></span></div>
 <script>
@@ -432,7 +434,16 @@ function renderCmp(){
   $("cmp").innerHTML=h+"</table>";
 }
 function onInput(){render();STORE.cur=collect();persist();renderCmp()}
-DEF=collect();apply(STORE.cur);renderSlots();
+function applyQuery(){
+  try{var q=new URLSearchParams(location.search),R={price:[1,1e6],down:[0,1e6],inc:[1,1e5],rv:[0,15],rf:[0,15],yrs:[1,50],ry:[1,49],rd:[0,15]},o={},k,t,n,any=false;
+    for(k in R){if(q.has(k)){t=q.get(k).trim();n=Number(t);if(t!==""&&isFinite(n)&&n>=R[k][0]&&n<=R[k][1]){o[k]=t;any=true}}}
+    if(q.has("ratio")&&["0.2","0.25","0.3"].indexOf(String(Number(q.get("ratio"))))>=0){o.ratio=Number(q.get("ratio")).toFixed(2);any=true}
+    if(q.has("rule")){o.rule=q.get("rule")!=="0";any=true}
+    if(any){apply(o);if(history.replaceState)history.replaceState(null,"",location.pathname)}
+  }catch(e){}
+}
+function condUrl(){var v=collect(),k,p=[];["price","down","inc","rv","rf","yrs","ry","rd","ratio"].forEach(function(k){if(v[k]!==undefined&&String(v[k]).trim()!=="")p.push(k+"="+encodeURIComponent(String(v[k]).trim()))});p.push("rule="+(v.rule===false?"0":"1"));return location.origin+location.pathname+"?"+p.join("&")}
+DEF=collect();apply(STORE.cur);applyQuery();renderSlots();
 document.querySelectorAll("input,select").forEach(function(e){e.addEventListener("input",onInput);e.addEventListener("change",onInput)});
 $("slots").addEventListener("click",function(ev){
   var b=ev.target.closest("button");if(!b||b.disabled)return;
@@ -442,6 +453,9 @@ $("slots").addEventListener("click",function(ev){
   else if(a==="del"){if(armed===i){STORE.slots[i]=null;armed=-1}else armed=i}
   persist();renderSlots();renderCmp();
 });
+$("lnk").addEventListener("click",function(){var u=condUrl(),b=$("lnkbox"),m=$("lnkmsg");
+  function manual(){b.hidden=false;b.value=u;b.focus();b.select();m.textContent="リンクを選択しました。コピーして使ってください。"}
+  try{navigator.clipboard.writeText(u).then(function(){m.textContent="コピーしました。"},manual)}catch(e){manual()}});
 $("clr").addEventListener("click",function(){apply(DEF);onInput()});
 onInput();
 </script>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中古マンションの割高・割安を、国の取引データで確かめる方法｜返せる額で選ぶ 住宅ローンシミュレーター</title>
+<meta name="description" content="中古マンション購入時に、国土交通省の不動産情報ライブラリの取引データで相場の幅を確かめる手順と、AI活用の注意点を、実体験をもとに解説します。">
+<link rel="canonical" href="https://yosshy3232-pixel.github.io/loan-lab-jp/used-condo-price.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article"><meta property="og:site_name" content="返せる額で選ぶ 住宅ローンシミュレーター">
+<meta property="og:title" content="中古マンションの割高・割安を、国の取引データで確かめる方法"><meta property="og:description" content="中古マンション購入時に、国土交通省の不動産情報ライブラリの取引データで相場の幅を確かめる手順と、AI活用の注意点を、実体験をもとに解説します。">
+<meta property="og:url" content="https://yosshy3232-pixel.github.io/loan-lab-jp/used-condo-price.html"><meta property="og:image" content="https://yosshy3232-pixel.github.io/loan-lab-jp/ogp.png">
+<meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary_large_image">
+<style>:root{--bg:#f6f4ee;--card:#fffefb;--ink:#16302b;--sub:#5b706b;--line:#d9e3df;--main:#0f6e56}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1917;--card:#172522;--ink:#e6f0ed;--sub:#9db3ad;--line:#2b403b;--main:#4cc4a0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.9 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 56px}h1{font-size:24px;line-height:1.5;margin:8px 0 6px}h2{font-size:19px;margin:34px 0 8px;padding-left:10px;border-left:4px solid var(--main)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:12px 0}a{color:var(--main)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{width:22%;color:var(--sub);font-weight:500}
+.note{font-size:13px;color:var(--sub)}.fill{background:#fdeeda;color:#16302b;border-radius:6px;padding:2px 6px}
+.tool{background:var(--card);border:2px solid var(--main);border-radius:16px;padding:14px 18px;margin:14px 0}
+.tool label{display:block;font-size:13px;color:var(--sub);margin-top:8px}.tool input{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.btn{display:block;text-align:center;margin-top:14px;padding:12px;border-radius:12px;background:var(--main);color:var(--bg);font-weight:700;text-decoration:none}
+.foot{margin-top:30px;text-align:center;font-size:13px}.foot a{margin:0 8px}li{margin:4px 0}</style></head><body><main>
+<a href="./" style="font-size:14px">← 住宅ローンシミュレーターへ</a>
+<h1>中古マンションの割高・割安を、国の取引データで確かめる方法</h1>
+<p class="note">実体験と、うまく使うための注意点｜最終更新：2026年12月8日</p>
+
+<h2>結論（先に）</h2>
+<div class="card"><ul>
+<li>国が公表する取引データは、エリアの「相場の幅」をつかむのに役立ちます。ただし、気になる物件1件が割高か割安かを、これだけで断定することはできません。</li>
+<li>AI（NotebookLMなど）は、見方の整理や説明づくりの補助に向いています。集計や計算の結果は、表計算ソフトなどで必ず確かめてください。</li>
+<li>最終的には、階数・向き・管理状態・修繕積立金・リフォームの有無といった個別の事情と、毎月の返済計画を合わせて判断します。</li></ul></div>
+
+<h2>売出価格と成約価格はちがいます</h2>
+<p>物件情報サイトに出ているのは、売主の希望を反映した「売出価格」です。実際に成立した価格（成約価格）とは、差がある場合があります。国のデータは実際の取引にもとづくため、売出価格が相場に対して高めか低めかを見る物差しになります。</p>
+
+<h2>使うデータ：不動産情報ライブラリ</h2>
+<p>国土交通省の「不動産情報ライブラリ」（<a href="https://www.reinfolib.mlit.go.jp/" target="_blank" rel="noopener">https://www.reinfolib.mlit.go.jp/</a>）で、次の2つの価格情報を見られます。</p>
+<ul>
+<li><b>不動産取引価格情報</b>：不動産の取引当事者へのアンケート調査をもとに収集した取引価格を、個別の物件が特定できないよう加工して公表しているものです。</li>
+<li><b>成約価格情報</b>：不動産流通機構（レインズ）が保有する取引情報を、同様に加工して公表しているものです。</li></ul>
+<p>データは地図画面で見られるほか、取得機能もあります（APIは利用申請が必要です）。取得方法は、最新の画面の案内に従ってください。</p>
+<h2>データの限界</h2>
+<div class="card"><table>
+<tr><th>場所</th><td>町・大字レベルまでです。マンション名や住戸は分かりません。</td></tr>
+<tr><th>価格</th><td>上位2桁までに丸めて表示されます。</td></tr>
+<tr><th>範囲</th><td>アンケート回答にもとづくため、すべての取引が載っているわけではありません。</td></tr>
+<tr><th>時期</th><td>更新は年に数回です。直近の市況より、遅れることがあります。</td></tr>
+<tr><th>個別の事情</th><td>階数・向き・管理状態・リフォームなどは、基本的に反映されません（項目は最新のデータ仕様で確認してください）。</td></tr></table></div>
+
+<h2>基本の手順</h2>
+<ol>
+<li><b>条件を絞る</b>：エリア（同じ町や隣の町）、築年（前後5年程度）、専有面積（前後10㎡程度）、取引時期（直近1〜3年）で絞ります。</li>
+<li><b>平米単価にそろえる</b>：取引価格 ÷ 専有面積で計算します。</li>
+<li><b>中央値と幅を見る</b>：平均よりも中央値が、極端な値に引きずられにくいです。上位・下位の幅も見ます。</li>
+<li><b>築年数・駅距離の違いを考える</b>：新しいほど単価が高い、などの傾向を、散布図などで確認します。</li>
+<li><b>売出価格を、幅に当てはめる</b>：中央値付近か、上か下かを見ます。</li>
+<li><b>個別の事情で調整する</b>：階・向き・管理・修繕積立金・リフォームは、現地と資料で確認します。</li>
+<li>不動産会社の査定や、複数の物件との比較も併用します。</li></ol>
+
+<h2>AIの使いどころと限界</h2>
+<ul>
+<li><b>向いていること</b>：データの見方や手順の整理、結果の説明文づくり、確認すべき点の洗い出し。</li>
+<li><b>注意すること</b>：AIは、表の正確な集計や統計処理が苦手な場合があるとされています。NotebookLMの表データの扱いは、仕様が変わっているため、最新の情報を確認してください。同じデータでも、質問の仕方で答えが変わることがあります。</li>
+<li><b>おすすめの使い方</b>：「この物件は割高ですか」と聞くよりも、「平米単価の中央値を出す手順」や「表計算の式」を作らせ、結果は自分で検算します。</li></ul>
+
+<h2>私の場合</h2>
+<p><span class="fill">【要入力：ご自身の体験を書いてください。たとえば、①どんな条件で絞ったか　②データで分かったこと・分からなかったこと　③AIを使った場面とうまくいかなかった点　④最終的な決め手】</span></p>
+
+<h2>価格の目安がついたら、返済額も確かめる</h2>
+<p>相場の幅が分かっても、その価格で買って返せるかは別の問題です。気になる物件の価格を入れると、返済額と、金利が上がったときの安心度を確認できます。</p>
+<div class="tool"><b>この価格でローンを試算する</b>
+<label>物件価格（万円）<input id="gp" type="number" inputmode="decimal" placeholder="例：4500"></label>
+<label>頭金（万円・任意）<input id="gd" type="number" inputmode="decimal" placeholder="例：500"></label>
+<label>年収・税込（万円・任意）<input id="gi" type="number" inputmode="decimal" placeholder="例：600"></label>
+<a id="go" class="btn" href="./">この条件で試算する →</a>
+<p class="note" style="margin:8px 0 0">入力した内容は、試算ページを開くために使うだけです。この解説ページから送信はされません。</p></div>
+
+<h2>出典・免責</h2>
+<p class="note">出典：国土交通省「不動産情報ライブラリ」（https://www.reinfolib.mlit.go.jp/）を、運営者が加工して作成した解説です。利用規約は、公式の案内をご確認ください。</p>
+<p class="note">本ページは一般的な情報の提供であり、不動産の価格査定や鑑定評価ではありません。特定の物件の購入・売却を勧めるものでもありません。購入の判断は、ご自身の責任で行い、必要に応じて不動産会社・不動産鑑定士・ファイナンシャルプランナーなどの専門家にご相談ください。</p>
+<div class="foot"><a href="./">シミュレーター</a><a href="about.html">運営者情報・免責事項</a><a href="privacy.html">プライバシーポリシー</a></div>
+</main>
+<script>
+(function(){var ids=["gp","gd","gi"],keys=["price","down","inc"],a=document.getElementById("go");
+function upd(){var p=[];ids.forEach(function(i,j){var t=document.getElementById(i).value.trim(),n=Number(t);if(t!==""&&isFinite(n)&&n>0)p.push(keys[j]+"="+encodeURIComponent(t))});a.href="./"+(p.length?"?"+p.join("&"):"")}
+ids.forEach(function(i){document.getElementById(i).addEventListener("input",upd)});upd()})();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "fd270e872996475f9ac2610ca300a538"}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>
