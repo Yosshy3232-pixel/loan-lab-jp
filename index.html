@@ -108,6 +108,7 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:2px soli
 <div class="lamp" id="lamp" aria-hidden="true"></div>
 <div><div class="k">あなたの結論（目安）</div><div class="v" id="sumv"></div><p id="sumt"></p><p class="note" id="assume"></p></div>
 </section>
+<div style="margin:-4px 0 14px"><button id="shr" type="button">この条件のURLをコピー</button> <span class="note" id="shm"></span><input id="slurl" hidden readonly aria-label="共有用URL" style="margin-top:6px"></div>
 
 <section>
 <h2>月々の返済額</h2>
@@ -133,7 +134,7 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:2px soli
 <h2>2. 金利上昇ストレステスト</h2>
 <p class="lead" style="margin-bottom:8px" id="cond"></p>
 <details id="scdet" style="margin:0 0 10px"><summary>金利上昇シナリオの設定（段階上昇・急上昇）</summary><div id="scset"></div></details>
-<details class="hint"><summary>用語メモ：5年ルール・125%ルール・未払い利息とは？</summary><p class="note">5年ルール：変動金利型では、金利が上がっても返済額は5年間変わらない仕組みが一般的です。125%ルール：見直し後の返済額の増加を、直前の1.25倍までに抑える仕組みです。未払い利息：返済額が利息に足りないとき、不足分が後ろに積み上がることです。金融機関により条件は異なります。</p></details>
+<details class="hint"><summary>用語メモ：5年ルール・125%ルール・未払い利息とは？</summary><p class="note">5年ルール：変動金利型では、金利が上がっても返済額は5年間変わらない仕組みが一般的です。125%ルール：見直し後の返済額の増加を、直前の1.25倍までに抑える仕組みです。未払い利息：返済額が利息に足りないとき、不足分が後ろに積み上がることです。金融機関により条件は異なります。<a href="guide-basics.html">くわしい解説を読む</a></p></details>
 <div id="chart"></div>
 <div class="lg" id="legend"></div>
 <div class="scroll" style="margin-top:10px"><table id="tbl"></table></div>
@@ -190,6 +191,8 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:2px soli
 <section>
 <h2>保存した条件を比べる</h2>
 <p class="lead" style="margin-bottom:8px">今の入力内容を3つまで保存して、見比べられます。入力内容は自動でこの端末に保存され、次に開いたときも残ります。</p>
+<p style="margin:0 0 10px"><button id="lnk" type="button">今の条件のリンクをコピー</button> <span class="note" id="lnkmsg"></span></p>
+<input id="lnkbox" type="text" readonly hidden aria-label="条件のリンク">
 <div id="slots"></div>
 <div class="scroll" id="cmp" style="margin-top:10px"></div>
 <p class="note" id="stnote">保存先は、この端末のブラウザの中だけです。ブラウザのデータを消すと、保存内容も消えます。他の端末とは共有されません。</p>
@@ -208,7 +211,7 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:2px soli
 <li>将来の金利や返済額を保証するものではありません。契約前に金融機関の公式シミュレーションで確認してください。</li>
 </ul>
 </details>
-<footer class="foot"><a href="about.html">運営者情報・免責事項</a><a href="privacy.html">プライバシーポリシー</a></footer>
+<footer class="foot"><a href="guide-basics.html">住宅ローンの基礎</a><a href="used-condo-price.html">解説：中古マンションの割高・割安</a><a href="about.html">運営者情報・免責事項</a><a href="privacy.html">プライバシーポリシー</a></footer>
 </main>
 <div id="bar"><span>毎月の返済額</span><span>変動 <b id="sbv">—</b></span><span>固定 <b id="sbf">—</b></span></div>
 <script>
@@ -432,7 +435,25 @@ function renderCmp(){
   $("cmp").innerHTML=h+"</table>";
 }
 function onInput(){render();STORE.cur=collect();persist();renderCmp()}
-DEF=collect();apply(STORE.cur);renderSlots();
+function applyQuery(){
+  try{var q=new URLSearchParams(location.search),R={price:[1,1e6],down:[0,1e6],inc:[1,1e5],rv:[0,15],rf:[0,15],yrs:[1,50],ry:[1,49],rd:[0,15]},o={},k,t,n,any=false;
+    for(k in R){if(q.has(k)){t=q.get(k).trim();n=Number(t);if(t!==""&&isFinite(n)&&n>=R[k][0]&&n<=R[k][1]){o[k]=t;any=true}}}
+    if(q.has("ratio")&&["0.2","0.25","0.3"].indexOf(String(Number(q.get("ratio"))))>=0){o.ratio=Number(q.get("ratio")).toFixed(2);any=true}
+    if(q.has("rule")){o.rule=q.get("rule")!=="0";any=true}
+    if(any){apply(o);if(history.replaceState)history.replaceState(null,"",location.pathname)}
+  }catch(e){}
+}
+function condUrl(){var v=collect(),k,p=[];["price","down","inc","rv","rf","yrs","ry","rd","ratio"].forEach(function(k){if(v[k]!==undefined&&String(v[k]).trim()!=="")p.push(k+"="+encodeURIComponent(String(v[k]).trim()))});p.push("rule="+(v.rule===false?"0":"1"));return location.origin+location.pathname+"?"+p.join("&")}
+DEF=collect();apply(STORE.cur);
+(function(){var h=(location.hash||"").replace(/^#/,"");if(!h)return;var p,o={},any=false;try{p=new URLSearchParams(h)}catch(e){return}
+  ["price","down","inc","yrs","rv","rf","ry","rd"].forEach(function(k){var v=p.get(k);if(v!==null&&/^\d{1,6}(\.\d{1,4})?$/.test(v)){o[k]=v;any=true}});
+  var r=p.get("ratio");if(r==="0.20"||r==="0.25"||r==="0.30"){o.ratio=r;any=true}
+  var u=p.get("rule");if(u==="0"||u==="1"){o.rule=u==="1";any=true}
+  if(any){apply(o);if(o.yrs!==undefined||o.ry!==undefined||o.rd!==undefined||o.ratio!==undefined||o.rule!==undefined)$("dtl").open=true}
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}})();
+function shareUrl(){var c=collect(),q=new URLSearchParams();["price","down","inc","yrs","rv","rf","ry","rd","ratio"].forEach(function(k){if(c[k]!==undefined&&String(c[k]).trim()!=="")q.set(k,String(c[k]).trim())});q.set("rule",c.rule?"1":"0");return location.origin+location.pathname+"#"+q.toString()}
+$("shr").addEventListener("click",function(){var u=shareUrl(),m=$("shm");function fb(){$("slurl").hidden=false;$("slurl").value=u;$("slurl").select();m.textContent="下のURLをコピーしてください。年収などの数字が含まれます。"}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){m.textContent="コピーしました。年収などの数字が含まれるので、送る相手をご確認ください。"},fb);else fb()});applyQuery();renderSlots();
 document.querySelectorAll("input,select").forEach(function(e){e.addEventListener("input",onInput);e.addEventListener("change",onInput)});
 $("slots").addEventListener("click",function(ev){
   var b=ev.target.closest("button");if(!b||b.disabled)return;
@@ -442,6 +463,9 @@ $("slots").addEventListener("click",function(ev){
   else if(a==="del"){if(armed===i){STORE.slots[i]=null;armed=-1}else armed=i}
   persist();renderSlots();renderCmp();
 });
+$("lnk").addEventListener("click",function(){var u=condUrl(),b=$("lnkbox"),m=$("lnkmsg");
+  function manual(){b.hidden=false;b.value=u;b.focus();b.select();m.textContent="リンクを選択しました。コピーして使ってください。"}
+  try{navigator.clipboard.writeText(u).then(function(){m.textContent="コピーしました。"},manual)}catch(e){manual()}});
 $("clr").addEventListener("click",function(){apply(DEF);onInput()});
 onInput();
 </script>
